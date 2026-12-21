@@ -135,16 +135,20 @@ function trackEgg(name){ STATE.eggs.add(name); }
     wrap.innerHTML = `<span class="fill">${'█'.repeat(filled)}</span>${'░'.repeat(total-filled)} ${pct}% ${pct>=80?'(SECURED)':'(VULNERABLE)'}`;
   }
 
-  function bootIntoOS(){
+  let booted = false;
+  function bootIntoOS(skipPost=false){
+    if(booted) return;
+    booted = true;
     const glitch = document.getElementById('glitch');
     glitch.classList.add('on');
     setTimeout(()=>{
       act1El.classList.add('hidden');
-      runPOST();
+      if(skipPost) bootDesktop(); else runPOST();
     }, 300);
     setTimeout(()=> glitch.classList.remove('on'), 600);
   }
 
+  document.getElementById('skip-intro').addEventListener('click', ()=> bootIntoOS(true));
   runSequence();
 })();
 
@@ -185,7 +189,7 @@ function bootDesktop(){
   initTaskbar();
   initWindowManagerGlobals();
   scheduleRandomEvents();
-  scheduleEndingTimer();
+  if(window.innerWidth>900) openAbout();
 }
 
 /* ============================================================
@@ -273,11 +277,19 @@ const ICONS = [
   {id:'classified', glyph:'⚠️', label:'CLASSIFIED/', x:130, y:130},
   {id:'photos', glyph:'📸', label:'PHOTOS/', x:130, y:236},
   {id:'passwords', glyph:'🔐', label:'passwords.txt', x:130, y:342},
+  {id:'resume', glyph:'📄', label:'RESUME.pdf', x:130, y:448},
 ];
 
 function initIcons(){
   const desktop = document.getElementById('desktop');
-  ICONS.forEach(ic=>{
+  const touch = window.matchMedia('(pointer:coarse)').matches;
+  const small = window.innerWidth<=900;
+  const perCol = Math.max(3, Math.floor((window.innerHeight-60)/106));
+  ICONS.forEach((ic,i)=>{
+    if(small || window.innerHeight<720){
+      ic.x = 14+Math.floor(i/perCol)*(small?84:106);
+      ic.y = 14+(i%perCol)*106;
+    }
     const el = document.createElement('div');
     el.className='icon';
     el.style.left=ic.x+'px'; el.style.top=ic.y+'px';
@@ -288,6 +300,7 @@ function initIcons(){
     el.addEventListener('click', (e)=>{
       document.querySelectorAll('.icon.selected').forEach(o=>o.classList.remove('selected'));
       el.classList.add('selected');
+      if(touch && el.dataset.moved!=='1') openApp(ic.id);
     });
     el.addEventListener('dblclick', ()=> openApp(ic.id));
   });
@@ -299,7 +312,7 @@ function initIcons(){
 function makeIconDraggable(el){
   let dragging=false, sx=0, sy=0, ox=0, oy=0, moved=false;
   el.addEventListener('pointerdown', e=>{
-    dragging=true; moved=false;
+    dragging=true; moved=false; el.dataset.moved='0';
     sx=e.clientX; sy=e.clientY;
     ox=el.offsetLeft; oy=el.offsetTop;
     el.setPointerCapture(e.pointerId);
@@ -307,7 +320,7 @@ function makeIconDraggable(el){
   el.addEventListener('pointermove', e=>{
     if(!dragging) return;
     const dx=e.clientX-sx, dy=e.clientY-sy;
-    if(Math.abs(dx)>3||Math.abs(dy)>3) moved=true;
+    if(Math.abs(dx)>6||Math.abs(dy)>6){ moved=true; el.dataset.moved='1'; }
     if(!moved) return;
     const desktop=document.getElementById('desktop');
     let nx = ox+dx, ny=oy+dy;
@@ -511,6 +524,7 @@ function openApp(id){
     case 'passwords': return openPasswords();
     case 'terminal': return openTerminal();
     case 'browser': return openBrowserFallback();
+    case 'resume': return window.open('Hammad_Mehdi_Resume.pdf','_blank','noopener');
   }
 }
 
@@ -527,10 +541,8 @@ function openBrowserFallback(){
 
 /* ---------- ABOUT ---------- */
 function openAbout(){
-  const dob = new Date(2003,0,1); // placeholder DOB for age calc
-  const age = Math.floor((Date.now()-dob.getTime())/(365.25*24*3600*1000));
   createWindow({
-    id:'about', title:'ABOUT_ME.exe', icon:'fa-id-card', width:420, height:560,
+    id:'about', title:'ABOUT_ME.exe', icon:'fa-id-card', width:420, height:560, x:260, y:40,
     bodyHTML:`
     <div class="avatar-scene">
       <div class="monitor m1"></div><div class="monitor m2"></div>
@@ -538,18 +550,23 @@ function openAbout(){
       <div class="desk"></div>
     </div>
     <div class="field-row"><div class="k">NAME</div><div>Hammad Mehdi</div></div>
-    <div class="field-row"><div class="k">AGE</div><div>${age}</div></div>
+    <div class="field-row"><div class="k">ROLE</div><div>AI/ML Engineer · Computer Vision</div></div>
     <div class="field-row"><div class="k">LOCATION</div><div>Lahore, Pakistan 🇵🇰</div></div>
-    <div class="field-row"><div class="k">EDUCATION</div><div>FCCU · CS · Final Year</div></div>
-    <div class="field-row"><div class="k">STATUS</div><div><span class="status-dot"></span>ONLINE</div></div>
+    <div class="field-row"><div class="k">EDUCATION</div><div>BS Computer Science, FCCU · 2022 – 2026</div></div>
+    <div class="field-row"><div class="k">STATUS</div><div><span class="status-dot"></span>OPEN TO WORK</div></div>
     <div class="field-row"><div class="k">MOOD</div><div>☕ Caffeinated</div></div>
     <div style="border-top:1px solid var(--border);margin:12px 0;padding-top:10px;">
       <div style="color:var(--muted);font-size:11px;letter-spacing:1px;margin-bottom:6px;">BIO</div>
-      <div style="font-size:12.5px;line-height:1.6;">Final year CS student obsessed with building AI-powered products. When not coding: probably debugging.</div>
+      <div style="font-size:12.5px;line-height:1.6;">Computer Science graduate who fine-tunes vision models and ships them as working apps. Our final year project counts vehicles in Pakistani traffic with 13% lower error than GPT-4o. When not coding: probably debugging.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <a class="btn primary" href="Hammad_Mehdi_Resume.pdf" target="_blank" rel="noopener">View resume</a>
+        <button class="btn" id="ab-projects">Projects</button>
+        <a class="btn" href="mailto:mehdihammad123@gmail.com">Email me</a>
+      </div>
     </div>
     <div style="color:var(--muted);font-size:11px;letter-spacing:1px;margin-bottom:6px;">INTERESTS</div>
     <div style="margin-bottom:14px;">
-      ${['AI','Full-Stack','DevOps','Research','Chess','Sci-Fi','Coffee'].map(t=>`<span class="tag">${t}</span>`).join('')}
+      ${['Computer Vision','AI','Full-Stack','DevOps','Research','Chess','Sci-Fi','Coffee'].map(t=>`<span class="tag">${t}</span>`).join('')}
     </div>
     <div style="border-top:1px solid var(--border);padding-top:12px;">
       <div class="mono" style="font-size:12px;margin-bottom:8px;">&gt; run personality_test.exe ?</div>
@@ -559,6 +576,7 @@ function openAbout(){
     </div>
     `,
     onMount:(el)=>{
+      el.querySelector('#ab-projects').addEventListener('click', openProjects);
       el.querySelector('#pt-yes').addEventListener('click', ()=>{
         trackEgg('personality');
         const out = el.querySelector('#pt-out');
@@ -585,19 +603,24 @@ function openAbout(){
 }
 
 /* ---------- SKILLS DATABASE ---------- */
+// level: 3 = core of main projects, 2 = used in a project or internship
 const SKILLS = [
-  {name:'Python', xp:8500, max:9000, status:'✅ MASTERED', detail:'Used in AI pipelines, automation, backend services.'},
-  {name:'JavaScript', xp:7200, max:9000, status:'✅ EXPERT', detail:'Core language for all frontend + full-stack work.'},
-  {name:'React', xp:6800, max:9000, status:'✅ EXPERT', detail:'Built portfolio_os and several client dashboards.'},
-  {name:'FastAPI', xp:5500, max:9000, status:'📈 GROWING', detail:'Backend of choice for AI microservices.'},
-  {name:'AWS', xp:4200, max:9000, status:'📈 GROWING', detail:'EC2, S3, Lambda for cloud_pipeline project.'},
-  {name:'PyTorch', xp:3800, max:9000, status:'🔬 LEARNING', detail:'Training vision models for vlm_benchmark.'},
-  {name:'Docker', xp:3200, max:9000, status:'🔬 LEARNING', detail:'Containerizing everything, one Dockerfile at a time.'},
-  {name:'TypeScript', xp:5100, max:9000, status:'📈 GROWING', detail:'Migrating side-projects for type safety.'},
+  {name:'Python', level:3, detail:'Used across PK-Traffic, the Fabric Defect Inspector and a FastAPI service.'},
+  {name:'YOLO', level:3, detail:'Fine-tuned YOLO26m for traffic counting and YOLO11s for fabric defects.'},
+  {name:'VLMs', level:3, detail:'Fine-tuned Qwen2-VL-7B with 4-bit QLoRA and benchmarked it against GPT-4o and Claude.'},
+  {name:'PyTorch', level:3, detail:'PatchCore anomaly detection, sped up from 1.7 to 15.6 fps.'},
+  {name:'Streamlit', level:3, detail:'Dashboards for the traffic detector and the fabric inspector.'},
+  {name:'JavaScript', level:3, detail:'This whole site is plain JavaScript, with no frameworks.'},
+  {name:'React', level:2, detail:'Built BG Remover, a live AI background removal app.'},
+  {name:'TensorFlow', level:2, detail:'Trained a traffic signal image classifier.'},
+  {name:'FastAPI', level:2, detail:'Built a system monitoring API with Swagger docs and Sentry.'},
+  {name:'AWS', level:2, detail:'Deployed apps on EC2 and Amplify during the DaFi Labs internship.'},
+  {name:'Nginx', level:2, detail:'Reverse proxy, PM2 and HTTPS setup on Linux servers.'},
+  {name:'SQL', level:2, detail:'MySQL and SQLite in full-stack and management system projects.'},
 ];
+const LEVELS = {3:'CORE', 2:'WORKING'};
 
 function openSkills(){
-  const totalXp = SKILLS.reduce((a,s)=>a+s.xp,0);
   createWindow({
     id:'skills', title:'SKILLS_DATABASE.db', icon:'fa-database', width:520, height:520,
     bodyHTML:`
@@ -610,7 +633,7 @@ function openSkills(){
       <div id="skl-chart-wrap" style="display:none;text-align:center;"></div>
       <div id="skl-notfound" class="mono" style="display:none;color:var(--yellow);font-size:12px;margin-top:10px;"></div>
       <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:10px;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);" class="mono">
-        <span>TOTAL XP: ${totalXp.toLocaleString()}</span><span>LEVEL: 23</span><span>RANK: 🥈 SR</span>
+        <span>${SKILLS.length} SKILLS</span><span>CLICK A ROW TO SEE WHERE I USED IT</span>
       </div>
       <div id="skl-popup"></div>
     `,
@@ -630,12 +653,12 @@ function openSkills(){
         }
         notfound.style.display='none';
         tableWrap.innerHTML = `<table class="skl-table">
-          <thead><tr><th>SKILL</th><th>LEVEL</th><th>XP</th><th>STATUS</th></tr></thead>
+          <thead><tr><th>SKILL</th><th>LEVEL</th><th>STATUS</th></tr></thead>
           <tbody>${list.map(s=>{
-            const pct = Math.round(s.xp/s.max*100);
+            const pct = Math.round(s.level/3*100);
             return `<tr data-name="${s.name}"><td>${s.name}</td>
               <td><span class="bar-track"><span class="bar-fill" style="width:${pct}%"></span></span></td>
-              <td>${s.xp} XP</td><td>${s.status}</td></tr>`;
+              <td>${LEVELS[s.level]}</td></tr>`;
           }).join('')}</tbody>
         </table>`;
         tableWrap.querySelectorAll('tr[data-name]').forEach(tr=>{
@@ -653,7 +676,7 @@ function openSkills(){
         const cx=140, cy=140, r=110;
         const n = SKILLS.length;
         const pts = SKILLS.map((s,i)=>{
-          const pct = s.xp/s.max;
+          const pct = s.level/3;
           const ang = -Math.PI/2 + i*2*Math.PI/n;
           return [cx+Math.cos(ang)*r*pct, cy+Math.sin(ang)*r*pct];
         });
@@ -691,22 +714,37 @@ function openSkills(){
 }
 
 /* ---------- PROJECTS LAB ---------- */
+const GH = 'https://github.com/hammadmehdi72/';
 const PROJECTS = {
-  vlm_benchmark:{
-    name:'vlm_benchmark', size:'2.3 GB', modified:'Today',
-    readme:`# vlm_benchmark\n\nA benchmarking suite for vision-language models.\nMeasures latency, accuracy and hallucination rate across open + closed models.\n\nStack: Python, PyTorch, FastAPI\nStatus: active development`,
+  pk_traffic:{
+    name:'pk_traffic', meta:'Final Year Project',
+    readme:`# PK-Traffic\n\nCan AI count the vehicles on Pakistani streets? A benchmark of GPT-4o and Claude against our fine-tuned YOLO26m and Qwen2-VL models.\n\nTeam: Hammad Mehdi, Anique Bhatti\nStack: Python, YOLO26, Qwen2-VL, Streamlit`,
+    log:['1,280 images, 35,879 vehicles labelled by hand','13% lower counting error than GPT-4o (YOLO26m)','88% of vehicles found vs 60% for GPT-4o (Qwen2-VL)'],
+    github:GH+'PK-TRAFFIC-FYP', demo:'https://www.kaggle.com/datasets/hammadmehdi12/pk-traffic-1280', demoLabel:'Dataset',
   },
-  portfolio_os:{
-    name:'portfolio_os', size:'—', modified:'Today',
-    readme:`# portfolio_os\n\nYes — the very site you're standing in.\nA fake hacking terminal disguised as a portfolio, built with vanilla HTML/CSS/JS.\n\nStack: HTML, CSS, JavaScript\nStatus: you're looking at it`,
+  fabric_defect:{
+    name:'fabric_defect', meta:'NIAI Capstone',
+    readme:`# Fabric Defect Inspector\n\nFinds, names and counts defects on a moving fabric roll, then grades the roll.\n\nTeam: Hammad Mehdi, Eisha Maqbool\nStack: Python, PyTorch, YOLO11, PatchCore, Streamlit`,
+    log:['YOLO11s mAP50 0.789, PatchCore AUROC 0.927','speed: 1.7 -> 15.6 fps on a T4 GPU','92.3% of defects found on 140 unseen photos'],
+    github:GH+'Fabric-Defect',
   },
-  cloud_pipeline:{
-    name:'cloud_pipeline', size:'847 MB', modified:'July',
-    readme:`# cloud_pipeline\n\nEvent-driven data pipeline for ingesting + transforming\nsensor data on AWS.\n\nStack: AWS Lambda, S3, Python\nStatus: stable`,
+  bg_remover:{
+    name:'bg_remover', meta:'Live app',
+    readme:`# BG Remover\n\nRemoves image backgrounds with an AI model that runs in your browser, then lets you edit the result on a canvas.\n\nStack: React, Tailwind CSS, Fabric.js, Supabase`,
+    log:['AI runs in the browser, no server upload','canvas editor with PNG export','user accounts and saved history'],
+    github:GH+'bgremover-editor', demo:'https://bgremover.hammadmehdi.site', demoLabel:'Live demo',
   },
-  _experiments:{
-    name:'_experiments', size:'—', modified:'July',
-    readme:`# _experiments\n\nWhere ideas go to either become real projects\nor die quietly in a corner. Mostly the latter.`,
+  nutritrack:{
+    name:'nutritrack', meta:'Mobile app',
+    readme:`# NutriTrack\n\nAn offline-first meal and nutrition tracker that recognises food from photos.\n\nStack: Flutter, Firebase, Gemini Vision API`,
+    log:['works offline, syncs when back online','meal photo recognition','daily calorie and macro charts'],
+    github:GH+'NutriTrack',
+  },
+  hammad_os:{
+    name:'hammad_os', meta:'You are here',
+    readme:`# HAMMAD-OS\n\nYes, the very site you're standing in.\nA hacking terminal that turns into a desktop, built with no frameworks.\n\nStack: HTML, CSS, JavaScript`,
+    log:['frameworks used: 0','window manager: hand-built','easter eggs: keep looking'],
+    github:GH+'hacker-os-portfolio',
   },
 };
 
@@ -720,10 +758,7 @@ function openProjects(){
     onMount:(el)=>{
       const grid = el.querySelector('#fm-grid');
       const items = [
-        {ic:'📁', name:'vlm_benchmark/', meta:PROJECTS.vlm_benchmark.modified+' · '+PROJECTS.vlm_benchmark.size, key:'vlm_benchmark'},
-        {ic:'📁', name:'portfolio_os/', meta:PROJECTS.portfolio_os.modified+' · '+PROJECTS.portfolio_os.size, key:'portfolio_os'},
-        {ic:'📁', name:'cloud_pipeline/', meta:PROJECTS.cloud_pipeline.modified+' · '+PROJECTS.cloud_pipeline.size, key:'cloud_pipeline'},
-        {ic:'📁', name:'_experiments/', meta:PROJECTS._experiments.modified, key:'_experiments'},
+        ...Object.entries(PROJECTS).map(([key,p])=>({ic:'📁', name:p.name+'/', meta:p.meta, key})),
         {ic:'📄', name:'ideas.txt', meta:'2 KB', key:'ideas'},
         {ic:'📄', name:'TODO.md', meta:'1 KB', key:'todo'},
       ];
@@ -731,7 +766,7 @@ function openProjects(){
         <span class="fi-ic">${it.ic}</span><span class="fi-name">${it.name}</span><span class="fi-meta">${it.meta}</span>
       </div>`).join('');
       grid.querySelectorAll('.fm-item').forEach(node=>{
-        node.addEventListener('dblclick', ()=> openProjectItem(node.dataset.key));
+        node.addEventListener('click', ()=> openProjectItem(node.dataset.key));
       });
     }
   });
@@ -746,15 +781,15 @@ function openProjectItem(key){
     x: 140+Math.random()*120, y: 90+Math.random()*80,
     bodyHTML:`
       <pre class="mono" style="white-space:pre-wrap;font-size:12.5px;line-height:1.6;margin:0 0 14px;">${p.readme}</pre>
-      <div class="term mono" style="height:90px;border-radius:6px;margin-bottom:14px;" id="proj-term-${key}"></div>
+      <div class="term mono" style="height:auto;min-height:90px;border-radius:6px;margin-bottom:14px;" id="proj-term-${key}"></div>
       <div style="display:flex;gap:10px;">
-        <button class="btn"><i class="fa-brands fa-github"></i> GitHub</button>
-        <button class="btn primary"><i class="fa-solid fa-play"></i> Live Demo</button>
+        <a class="btn" href="${p.github}" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>
+        ${p.demo? `<a class="btn primary" href="${p.demo}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${p.demoLabel}</a>` : ''}
       </div>
     `,
     onMount:(el)=>{
       const term = el.querySelector(`#proj-term-${key}`);
-      const bootLines = ['$ starting service...','[ OK ] service running on :8080','watching for changes...'];
+      const bootLines = ['$ cat results.log', ...p.log];
       let i=0;
       (function step(){
         if(i>=bootLines.length) return;
@@ -785,6 +820,7 @@ function openTodo(){
     {done:true, text:'Graduate from FCCU'},
     {done:true, text:'Get DevOps internship'},
     {done:true, text:'Build insane portfolio'},
+    {done:true, text:'Complete AI/ML training at NetSol'},
     {done:false, text:'Land dream job'},
     {done:false, text:'Build startup'},
     {done:false, text:'Sleep more than 5 hours'},
@@ -804,19 +840,29 @@ function openCareer(){
     id:'career', title:'CAREER_HISTORY.pdf', icon:'fa-file-pdf', width:420, height:420,
     bodyHTML:`
       <div style="border-left:2px solid var(--accent);padding-left:14px;margin-bottom:16px;">
-        <div style="color:var(--accent);font-weight:700;">DaFi Labs — Software Engineer Intern</div>
-        <div class="mono" style="font-size:11px;color:var(--muted);">2025 — Present</div>
-        <div style="font-size:12.5px;margin-top:6px;">Building AI-powered products end to end, from model to shipped feature.</div>
+        <div style="color:var(--accent);font-weight:700;">NetSol Technologies — AI/ML Trainee &amp; Intern</div>
+        <div class="mono" style="font-size:11px;color:var(--muted);">Sep 2026 — Dec 2026</div>
+        <div style="font-size:12.5px;margin-top:6px;">12-week AI/ML program at the NetSol Institute of AI (NIAI). Built the Fabric Defect Inspector as a team of two.</div>
       </div>
       <div style="border-left:2px solid var(--border);padding-left:14px;margin-bottom:16px;">
-        <div style="font-weight:700;">FCCU — B.Sc. Computer Science</div>
-        <div class="mono" style="font-size:11px;color:var(--muted);">2022 — 2026</div>
-        <div style="font-size:12.5px;margin-top:6px;">Final year, focused on AI/ML systems and full-stack engineering.</div>
+        <div style="font-weight:700;">DaFi Labs — DevOps Intern (Remote)</div>
+        <div class="mono" style="font-size:11px;color:var(--muted);">Jul 2026 — Aug 2026</div>
+        <div style="font-size:12.5px;margin-top:6px;">Deployed apps on AWS EC2 and Amplify, with Nginx, PM2, HTTPS and Vercel.</div>
       </div>
-      <div style="border-left:2px solid var(--border);padding-left:14px;">
-        <div style="font-weight:700;">Freelance Developer</div>
-        <div class="mono" style="font-size:11px;color:var(--muted);">2021 — 2025</div>
-        <div style="font-size:12.5px;margin-top:6px;">Full-stack builds for small businesses. Learned React the hard way.</div>
+      <div style="border-left:2px solid var(--border);padding-left:14px;margin-bottom:16px;">
+        <div style="font-weight:700;">FCCU — Lead, Computer Science Society</div>
+        <div class="mono" style="font-size:11px;color:var(--muted);">Jul 2024 — Jul 2025</div>
+        <div style="font-size:12.5px;margin-top:6px;">Led student volunteers and ran logistics for the university-wide XR Hackathon.</div>
+      </div>
+      <div style="border-left:2px solid var(--border);padding-left:14px;margin-bottom:16px;">
+        <div style="font-weight:700;">FCCU — BS Computer Science</div>
+        <div class="mono" style="font-size:11px;color:var(--muted);">2022 — 2026</div>
+        <div style="font-size:12.5px;margin-top:6px;">Final Year Project: PK-Traffic, a vision-language model benchmark on Pakistani traffic.</div>
+      </div>
+      <div style="border-left:2px solid var(--border);padding-left:14px;margin-bottom:16px;">
+        <div style="font-weight:700;">Certification</div>
+        <div class="mono" style="font-size:11px;color:var(--muted);">Microsoft</div>
+        <div style="font-size:12.5px;margin-top:6px;">Azure AI Fundamentals (AI-900)</div>
       </div>
     `
   });
@@ -824,9 +870,9 @@ function openCareer(){
 
 /* ---------- INBOX ---------- */
 const EMAILS = [
-  {from:'DaFi Labs', subj:'Welcome to the team!', body:'Hi Hammad,\n\nWelcome aboard — excited to see what you build with us. Your onboarding starts Monday.\n\n— DaFi Labs HR'},
-  {from:'FCCU Portal', subj:'FYP submission reminder', body:'This is a reminder that your Final Year Project submission is approaching. Please check the portal for the exact deadline.\n\n— FCCU Academics'},
-  {from:'GitHub', subj:'Your repo got 10 stars! ⭐', body:'Nice work! "portfolio_os" just crossed 10 stars. Keep shipping.\n\n— GitHub Notifications'},
+  {from:'Hammad', subj:'Start here', body:'Hi, thanks for breaking in.\n\nOpen PROJECTS_LAB for my work, CAREER_HISTORY for my experience, or RESUME.pdf for the one-page version.\n\n— Hammad'},
+  {from:'Hammad', subj:'I am looking for my next role', body:'I am open to AI/ML, computer vision and Python roles, in Lahore or remote.\n\nUse the COMPOSE tab to email me.\n\n— Hammad'},
+  {from:'HAMMAD-OS', subj:'There are easter eggs in here', body:'Try the terminal. Type help, then hire me.\n\n— System', egg:true},
 ];
 
 function openInbox(){
@@ -843,7 +889,7 @@ function openInbox(){
       <div id="inbox-sent" style="display:none;color:var(--muted);font-size:12px;">No sent messages yet.</div>
       <div id="inbox-compose" style="display:none;">
         <div style="margin-bottom:8px;"><label class="mono" style="font-size:11px;color:var(--muted);">TO</label>
-          <input type="text" value="hammad.mehdi@example.com" disabled></div>
+          <input type="text" value="mehdihammad123@gmail.com" disabled></div>
         <div style="margin-bottom:8px;"><label class="mono" style="font-size:11px;color:var(--muted);">SUBJECT</label>
           <input type="text" id="cmp-subj" placeholder="Subject"></div>
         <div style="margin-bottom:8px;"><label class="mono" style="font-size:11px;color:var(--muted);">MESSAGE</label>
@@ -865,7 +911,7 @@ function openInbox(){
             <div class="mono" style="font-size:11px;color:var(--muted);margin-bottom:8px;">from ${e.from}</div>
             <div style="font-size:12.5px;white-space:pre-wrap;line-height:1.6;">${e.body}</div>
           </div>`;
-          if(e.from==='GitHub') trackEgg('github-star');
+          if(e.egg) trackEgg('inbox-tip');
         });
       });
       const tabs = el.querySelectorAll('[data-tab]');
@@ -883,7 +929,7 @@ function openInbox(){
         const body = el.querySelector('#cmp-body').value.trim();
         const status = el.querySelector('#cmp-status');
         if(!subj && !body){ status.style.color='var(--yellow)'; status.textContent='Write something first!'; return; }
-        const mailto = `mailto:hammad.mehdi@example.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+        const mailto = `mailto:mehdihammad123@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
         window.location.href = mailto;
         status.style.color='var(--green)';
         status.textContent='Opening your mail client...';
@@ -1085,7 +1131,7 @@ function openPhotos(){
       const grid = el.querySelector('#photo-grid');
       const items = [
         {ic:'📄', name:'first_program.png'},
-        {ic:'📄', name:'graduation_soon.jpg'},
+        {ic:'📄', name:'graduation.jpg'},
         {ic:'📄', name:'dream_setup.png'},
       ];
       grid.innerHTML = items.map((it,i)=>`<div class="fm-item" data-i="${i}"><span class="fi-ic">${it.ic}</span><span class="fi-name">${it.name}</span></div>`).join('');
@@ -1094,7 +1140,7 @@ function openPhotos(){
         node.addEventListener('click', ()=>{
           const i = +node.dataset.i;
           if(i===0) view.innerHTML = `<pre class="mono" style="background:#0a0a12;padding:14px;border-radius:8px;margin-top:12px;font-size:12px;">print("Hello, World!")\n\n>>> Hello, World!</pre>`;
-          if(i===1) view.innerHTML = `<div class="mono" style="text-align:center;padding:30px 0;font-size:16px;color:var(--accent);margin-top:12px;">LOADING... 2026</div>`;
+          if(i===1) view.innerHTML = `<div class="mono" style="text-align:center;padding:30px 0;font-size:16px;color:var(--accent);margin-top:12px;">DEGREE COMPLETE ✓ 2026</div>`;
           if(i===2) view.innerHTML = `<div style="margin-top:12px;display:flex;gap:6px;justify-content:center;">
             ${[1,2,3].map(()=>`<div style="width:60px;height:40px;background:#0a0a12;border:2px solid #444;border-radius:4px;position:relative;">
               <div style="position:absolute;inset:3px;background:var(--accent);opacity:.4;"></div></div>`).join('')}
@@ -1176,29 +1222,34 @@ function runTermCommand(raw, printLine, out, winEl){
   const cmd = raw.toLowerCase();
   switch(cmd){
     case 'help':
-      printLine(`Available commands:<br>help, whoami, ls, skills, projects, contact, github, linkedin,
+      printLine(`Available commands:<br>help, whoami, ls, skills, projects, resume, contact, github, linkedin,
         hire me, sudo hire, ping, ssh hammad, cat bio.txt, git log, clear, matrix, coffee, neofetch`);
       break;
     case 'whoami':
-      printLine('Hammad Mehdi, developer.'); break;
+      printLine('Hammad Mehdi, AI/ML engineer.'); break;
     case 'ls':
-      printLine('ABOUT_ME.exe  SKILLS_DATABASE.db  PROJECTS_LAB/  CAREER_HISTORY.pdf  INBOX  now_playing.mp3  TRASH  CLASSIFIED/  PHOTOS/  passwords.txt');
+      printLine('ABOUT_ME.exe  SKILLS_DATABASE.db  PROJECTS_LAB/  CAREER_HISTORY.pdf  INBOX  now_playing.mp3  TRASH  CLASSIFIED/  PHOTOS/  passwords.txt  RESUME.pdf');
       break;
     case 'skills':
       printLine(`<pre class="mono" style="margin:0;">Python
  ├─ FastAPI
- ├─ Data pipelines
-JavaScript
- ├─ React
- └─ TypeScript
+ └─ Streamlit
 AI/ML
- ├─ PyTorch
- └─ VLM research</pre>`);
+ ├─ PyTorch, TensorFlow
+ ├─ YOLO, PatchCore
+ └─ Qwen2-VL, QLoRA
+Web
+ ├─ JavaScript, React
+ └─ Node.js, Express
+Cloud
+ └─ AWS, Linux, Nginx</pre>`);
       break;
     case 'projects':
-      printLine('vlm_benchmark, portfolio_os, cloud_pipeline, _experiments'); break;
+      printLine(Object.keys(PROJECTS).join(', ')); break;
+    case 'resume':
+      openApp('resume'); printLine('Opening resume...'); break;
     case 'contact':
-      printLine('📧 hammad.mehdi@example.com &nbsp; 🐙 github.com/hammadmehdi72 &nbsp; 💼 linkedin.com/in/hammadmehdi'); break;
+      printLine('📧 mehdihammad123@gmail.com &nbsp; 🐙 github.com/hammadmehdi72 &nbsp; 💼 linkedin.com/in/hammadmehdi'); break;
     case 'github':
       window.open('https://github.com/hammadmehdi72','_blank'); printLine('Opening GitHub...'); break;
     case 'linkedin':
@@ -1212,7 +1263,7 @@ AI/ML
     case 'ssh hammad':
       printLine('Connection established. Hello! 👋'); break;
     case 'cat bio.txt':
-      printLine('Final year CS student obsessed with building AI-powered products. When not coding: probably debugging.'); break;
+      printLine('Computer Science graduate who fine-tunes vision models and ships them as working apps. When not coding: probably debugging.'); break;
     case 'git log':
       printLine(`<pre class="mono" style="margin:0;">abc1234 fix: stopped the coffee addiction
 def5678 feat: added sleep() function
@@ -1309,11 +1360,10 @@ function scheduleRandomEvents(){
 }
 
 const EVENT_POOL = [
-  ()=> showNotif('📧 New email: Recruiter from BigTech Co.', ()=> openApp('inbox')),
+  ()=> showNotif('📄 Short on time? Click here for my resume.', ()=> openApp('resume')),
   ()=> showBatteryEvent(),
   ()=> showVSCodeEvent(),
-  ()=> showNotif('⭐ Someone starred your portfolio repo!', ()=>{ trackEgg('star-notif'); }),
-  ()=> showCalendarEvent(),
+  ()=> showNotif('🔬 New in PROJECTS_LAB: pk_traffic', ()=>{ trackEgg('project-notif'); openApp('projects'); }),
   ()=> showUpdateEvent(),
 ];
 
@@ -1361,12 +1411,6 @@ function showVSCodeEvent(){
   showNotif(`💡 Reminder: Push your commits<br>You have 7 uncommitted changes.`, null);
 }
 
-function showCalendarEvent(){
-  const deadline = new Date('2026-08-15');
-  const days = Math.max(0, Math.ceil((deadline-Date.now())/86400000));
-  showNotif(`📅 FYP Submission deadline in ${days} days`, null);
-}
-
 function showUpdateEvent(){
   const area = document.getElementById('notif-area');
   const n = document.createElement('div');
@@ -1390,10 +1434,6 @@ function showUpdateEvent(){
 /* ============================================================
    ENDING / SHUTDOWN
    ============================================================ */
-function scheduleEndingTimer(){
-  setTimeout(()=>{ if(!STATE.endingShown) showEnding(); }, 3*60*1000);
-}
-
 function showEnding(){
   if(STATE.endingShown) return;
   STATE.endingShown = true;
@@ -1427,10 +1467,3 @@ function runShutdown(){
     }, 1400);
   });
 }
-
-window.addEventListener('beforeunload', (e)=>{
-  if(!STATE.endingShown){
-    e.preventDefault();
-    e.returnValue='';
-  }
-});

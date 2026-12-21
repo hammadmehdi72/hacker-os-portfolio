@@ -2,7 +2,7 @@
 
 An interactive portfolio disguised as a hacking terminal. You play the hacker breaking into **Hammad Mehdi's personal computer system** — intercept the signal, crack the login, and land on a fully working fake desktop OS built entirely with vanilla HTML, CSS, and JavaScript.
 
-**[Live Demo](https://hacker-os-portfolio.vercel.app)**
+**[Live Demo](https://hammadmehdi.site)**
 
 ![status](https://img.shields.io/badge/status-online-22c55e) ![stack](https://img.shields.io/badge/stack-HTML%20%2F%20CSS%20%2F%20JS-00d4ff)
 
@@ -20,7 +20,7 @@ No frameworks, no build step, no external JS libraries — just two files:
 Open `index.html` in a browser (served over `http`, not `file://` — see [Running locally](#running-locally)) and the story plays out in three acts:
 
 ### Act 1 — Intercepted Signal
-A radar sweep locks onto a target, a terminal-style panel types out a fake breach sequence (firewall bypass, tunnel, decryption), and the security bar climbs from red to green.
+A radar sweep locks onto a target, a terminal-style panel types out a fake breach sequence (firewall bypass, tunnel, decryption), and the security bar climbs from red to green. A **Skip intro** button goes straight to the desktop.
 
 ### Act 2 — HAMMAD-OS boots
 A BIOS-style POST screen leads into a full desktop: animated Lahore skyline with falling rain, twinkling stars, a glowing moon, draggable desktop icons, and a live taskbar.
@@ -34,13 +34,14 @@ A hand-built window manager (drag, resize, minimize, maximize, close, z-index st
 | `SKILLS_DATABASE.db` | Table + animated radar-chart skill viewer with live search |
 | `PROJECTS_LAB/` | File-manager-style browser through project folders, `ideas.txt`, `TODO.md` |
 | `CAREER_HISTORY.pdf` | Timeline of experience |
+| `RESUME.pdf` | Opens the one-page resume |
 | `INBOX` | Fake email client (compose actually opens your mail client) |
 | `now_playing.mp3` | Music player with a spinning vinyl and real lofi ambience generated via the Web Audio API |
 | Terminal | `help`, `neofetch`, `matrix`, `git log`, `hire me` (confetti), and more |
 
-Plus easter eggs: `TRASH`, a password-locked `CLASSIFIED/` folder, a `PHOTOS/` gallery, and a "decrypting" `passwords.txt`. Random system notifications (recruiter emails, low-motivation battery warnings, GitHub stars) fire every 30-60 seconds while you explore.
+Plus easter eggs: `TRASH`, a password-locked `CLASSIFIED/` folder, a `PHOTOS/` gallery, and a "decrypting" `passwords.txt`. Random system notifications (resume and project shortcuts, low-motivation battery warnings) fire every 30-60 seconds while you explore.
 
-Trying to leave triggers an exit-stats modal, and closing the OS plays a CRT power-off animation before showing contact links.
+Clicking the HAMMAD-OS logo opens an exit-stats modal, and closing the OS plays a CRT power-off animation before showing contact links.
 
 ## Running locally
 
@@ -63,11 +64,11 @@ Then open `http://localhost:8000`.
 
 ## Customizing
 
-Before deploying as your own portfolio, update the placeholders in `app.js`:
+Before deploying as your own portfolio, replace my details in `app.js` and `index.html`:
 
-- Contact info (`mailto:`, GitHub, LinkedIn links) — search for `hammad.mehdi@example.com` and `hammadmehdi72`
+- Contact info (`mailto:`, GitHub, LinkedIn links) — search for `mailto:` and `hammadmehdi`
 - `SKILLS`, `PROJECTS`, `EMAILS`, and `ICONS` arrays — swap in your own data
-- The DOB placeholder in `openAbout()` used for the age calculation
+- `Hammad_Mehdi_Resume.pdf`
 
 ## License
 

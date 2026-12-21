@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ACCESS://HAMMAD-OS</title>
+<title>Hammad Mehdi | AI/ML Engineer</title>
+<meta name="description" content="Hammad Mehdi, AI/ML engineer in Lahore. Computer vision and vision-language model projects, experience and resume.">
+<meta property="og:title" content="Hammad Mehdi | AI/ML Engineer">
+<meta property="og:description" content="An interactive desktop portfolio: computer vision projects, experience and resume.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hammadmehdi.site">
+<meta property="og:image" content="https://hammadmehdi.site/screenshots/hero.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💻</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +47,9 @@ html,body{
 #cur-ring{width:28px;height:28px;border:1px solid rgba(0,212,255,.55);transition:width .15s,height .15s,border-color .15s,background .15s;}
 body.hoverable #cur-ring{width:40px;height:40px;background:rgba(0,212,255,.08);border-color:var(--accent);}
 @media (max-width:900px){#cur-dot,#cur-ring{display:none;}html,body{cursor:auto;}}
+
+#skip-intro{position:absolute;top:18px;right:18px;z-index:2;}
+a.btn{text-decoration:none;display:inline-block;}
 
 /* ===== scanline / crt overlay ===== */
 #crt{position:fixed;inset:0;pointer-events:none;z-index:9000;
@@ -223,7 +232,7 @@ table.skl-table th{text-align:left;color:var(--muted);padding:6px 8px;border-bot
 table.skl-table td{padding:7px 8px;border-bottom:1px solid rgba(58,58,92,.4);cursor:pointer;}
 table.skl-table tr:hover td{background:rgba(0,212,255,.06);}
 .bar-track{display:inline-block;width:80px;height:8px;background:#12121c;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px;}
-.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.bar-fill{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));}
 
 /* file manager */
 .fm-path{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:10px;display:flex;gap:10px;align-items:center;}
@@ -231,8 +240,8 @@ table.skl-table tr:hover td{background:rgba(0,212,255,.06);}
 .fm-item{padding:12px 8px;text-align:center;border-radius:8px;cursor:pointer;}
 .fm-item:hover{background:rgba(0,212,255,.08);}
 .fm-item .fi-ic{font-size:30px;display:block;margin-bottom:6px;}
-.fm-item .fi-name{font-size:11px;font-family:'JetBrains Mono',monospace;}
-.fm-item .fi-meta{font-size:9px;color:var(--muted);margin-top:2px;}
+.fm-item .fi-name{display:block;font-size:11px;font-family:'JetBrains Mono',monospace;}
+.fm-item .fi-meta{display:block;font-size:10px;color:var(--muted);margin-top:2px;}
 
 /* terminal */
 .term{background:#05060a;height:100%;padding:12px;font-family:'JetBrains Mono',monospace;font-size:13px;
@@ -324,6 +333,7 @@ table.skl-table tr:hover td{background:rgba(0,212,255,.06);}
 
 <!-- ACT 1 -->
 <div id="act1">
+  <button class="btn" id="skip-intro">Skip intro</button>
   <div class="radar-wrap" id="radar-wrap">
     <div class="radar">
       <div class="radar-sweep"></div>
@@ -385,13 +395,14 @@ table.skl-table tr:hover td{background:rgba(0,212,255,.06);}
     <div class="end-head"><i class="fa-solid fa-triangle-exclamation"></i> HAMMAD-OS ALERT</div>
     <div class="end-body">
       <div>Wait — you're leaving already?</div><br>
-      <div>You found <b id="end-eggs">0</b>/10 easter eggs.</div>
+      <div>You found <b id="end-eggs">0</b> easter eggs.</div>
       <div>You spent <b id="end-time">0</b> minutes exploring.</div>
       <div>You opened <b id="end-files">0</b> files.</div>
       <br>
       <div>Before you go:</div>
       <div class="end-links" style="margin-top:8px;">
-        <a href="mailto:hammad.mehdi@example.com"><i class="fa-solid fa-envelope"></i> hammad.mehdi@example.com</a>
+        <a href="Hammad_Mehdi_Resume.pdf" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> View my resume</a>
+        <a href="mailto:mehdihammad123@gmail.com"><i class="fa-solid fa-envelope"></i> mehdihammad123@gmail.com</a>
         <a href="https://github.com/hammadmehdi72" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> github.com/hammadmehdi72</a>
         <a href="https://linkedin.com/in/hammadmehdi" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i> linkedin.com/in/hammadmehdi</a>
       </div>
@@ -409,7 +420,7 @@ table.skl-table tr:hover td{background:rgba(0,212,255,.06);}
   <div id="sd-final" class="mono">
     <div style="font-size:20px;letter-spacing:2px;margin-bottom:14px;">Thanks for visiting.<br>Let's build something together. 🚀</div>
     <div class="links">
-      <a href="mailto:hammad.mehdi@example.com">hammad.mehdi@example.com</a>
+      <a href="mailto:mehdihammad123@gmail.com">mehdihammad123@gmail.com</a>
       <a href="https://github.com/hammadmehdi72" target="_blank" rel="noopener">github.com/hammadmehdi72</a>
       <a href="https://linkedin.com/in/hammadmehdi" target="_blank" rel="noopener">linkedin.com/in/hammadmehdi</a>
     </div>

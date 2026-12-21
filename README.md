@@ -12,10 +12,12 @@ An interactive portfolio disguised as a hacking terminal. You play the hacker br
 
 ## What it is
 
-No frameworks, no build step, no external JS libraries — just two files:
+No frameworks, no build step, no external JS libraries — just four files:
 
 - `index.html` — markup + all styles
-- `app.js` — the entire experience: boot sequence, window manager, and every app
+- `scene.js` — canvas graphics: vehicles, the Lahore skyline, project covers
+- `extras.js` — Beat the AI game, guided tour, traffic cam
+- `app.js` — boot sequence, window manager, and the apps
 
 Open `index.html` in a browser (served over `http`, not `file://` — see [Running locally](#running-locally)) and the story plays out in three acts:
 
@@ -23,7 +25,7 @@ Open `index.html` in a browser (served over `http`, not `file://` — see [Runni
 A radar sweep locks onto a target, a terminal-style panel types out a fake breach sequence (firewall bypass, tunnel, decryption), and the security bar climbs from red to green. A **Skip intro** button goes straight to the desktop.
 
 ### Act 2 — HAMMAD-OS boots
-A BIOS-style POST screen leads into a full desktop: animated Lahore skyline with falling rain, twinkling stars, a glowing moon, draggable desktop icons, and a live taskbar.
+A BIOS-style POST screen leads into a full desktop: a hand-drawn Lahore skyline with Minar-e-Pakistan and Badshahi Mosque, moving traffic you can click to detect, four sky themes, draggable desktop icons, and a live taskbar.
 
 ### The OS itself
 A hand-built window manager (drag, resize, minimize, maximize, close, z-index stacking) powers a set of fake apps:
@@ -35,6 +37,7 @@ A hand-built window manager (drag, resize, minimize, maximize, close, z-index st
 | `PROJECTS_LAB/` | File-manager-style browser through project folders, `ideas.txt`, `TODO.md` |
 | `CAREER_HISTORY.pdf` | Timeline of experience |
 | `RESUME.pdf` | Opens the one-page resume |
+| `BEAT_THE_AI.exe` | Count drawn traffic in 4 seconds, then compare your score with the real PK-Traffic results |
 | `INBOX` | Fake email client (compose actually opens your mail client) |
 | `now_playing.mp3` | Music player with a spinning vinyl and real lofi ambience generated via the Web Audio API |
 | Terminal | `help`, `neofetch`, `matrix`, `git log`, `hire me` (confetti), and more |

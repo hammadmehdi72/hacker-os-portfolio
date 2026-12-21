@@ -25,7 +25,7 @@ function trackEgg(name){ STATE.eggs.add(name); }
     x=e.clientX; y=e.clientY;
     dot.style.left=x+'px'; dot.style.top=y+'px';
     const t = e.target;
-    document.body.classList.toggle('hoverable', !!(t.closest && t.closest('button,.icon,.win-btn,.tag,.tb-win,.playlist-item,.fm-item,a,input,textarea,[data-app],.notif,.mp-progress')));
+    document.body.classList.toggle('hoverable', !!(t.closest && t.closest('button,.on-vehicle,.icon,.win-btn,.tag,.tb-win,.playlist-item,.fm-item,a,input,textarea,[data-app],.notif,.mp-progress')));
   });
   (function loop(){
     rx += (x-rx)*0.2; ry += (y-ry)*0.2;
@@ -208,83 +208,36 @@ function initDesktopVisuals(){
     starsEl.appendChild(s);
   }
 
-  const canvas = document.getElementById('skyline-canvas');
-  const ctx = canvas.getContext('2d');
-  let W,H, buildings=[], drops=[];
-
-  function resize(){
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-    buildings = [];
-    let x=0;
-    while(x < W){
-      const bw = 40 + Math.random()*70;
-      const bh = 80 + Math.random()*(H*0.4);
-      const windows = [];
-      const cols = Math.max(2, Math.floor(bw/14));
-      const rows = Math.max(3, Math.floor(bh/18));
-      for(let c=0;c<cols;c++) for(let r=0;r<rows;r++){
-        if(Math.random()<0.35) windows.push([c,r]);
-      }
-      buildings.push({x,w:bw,h:bh,cols,rows,windows});
-      x += bw - 4;
-    }
-    drops = [];
-    for(let i=0;i<140;i++){
-      drops.push({x:Math.random()*W, y:Math.random()*H, l:10+Math.random()*18, s:4+Math.random()*6});
-    }
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  function frame(){
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle='#0c1220';
-    buildings.forEach(b=>{
-      ctx.fillRect(b.x, H-b.h, b.w, b.h);
-      ctx.fillStyle='rgba(0,212,255,0.45)';
-      b.windows.forEach(([c,r])=>{
-        ctx.fillRect(b.x+6+c*14, H-b.h+8+r*18, 6,8);
-      });
-      ctx.fillStyle='#0c1220';
-    });
-    ctx.strokeStyle='rgba(180,220,255,0.35)';
-    ctx.lineWidth=1;
-    drops.forEach(d=>{
-      ctx.beginPath();
-      ctx.moveTo(d.x,d.y);
-      ctx.lineTo(d.x, d.y+d.l);
-      ctx.stroke();
-      d.y += d.s;
-      if(d.y > H){ d.y = -d.l; d.x = Math.random()*W; }
-    });
-    requestAnimationFrame(frame);
-  }
-  frame();
+  Scene.init(document.getElementById('skyline-canvas'), document.getElementById('desktop'), {onSpot: initTrafficCam()});
+  const skyBtn = document.getElementById('sky-btn');
+  const paintSky = sky => { skyBtn.innerHTML = `<i class="fa-solid ${sky.icon}"></i>`; skyBtn.title = `Sky: ${sky.name} (click to change)`; };
+  paintSky(SKIES[Scene.current()]);
+  skyBtn.addEventListener('click', ()=> paintSky(Scene.next()));
 }
 
 /* ============================================================
    DESKTOP ICONS
    ============================================================ */
 const ICONS = [
-  {id:'about', glyph:'🗂️', label:'ABOUT_ME.exe', x:24, y:24},
-  {id:'skills', glyph:'📊', label:'SKILLS_DATABASE.db', x:24, y:130},
-  {id:'projects', glyph:'🔬', label:'PROJECTS_LAB/', x:24, y:236},
-  {id:'career', glyph:'📅', label:'CAREER_HISTORY.pdf', x:24, y:342},
-  {id:'inbox', glyph:'📧', label:'INBOX (3 unread)', x:24, y:448},
-  {id:'music', glyph:'🎵', label:'now_playing.mp3', x:24, y:554},
-  {id:'trash', glyph:'🗑️', label:'TRASH (2 items)', x:130, y:24},
-  {id:'classified', glyph:'⚠️', label:'CLASSIFIED/', x:130, y:130},
-  {id:'photos', glyph:'📸', label:'PHOTOS/', x:130, y:236},
-  {id:'passwords', glyph:'🔐', label:'passwords.txt', x:130, y:342},
-  {id:'resume', glyph:'📄', label:'RESUME.pdf', x:130, y:448},
+  {id:'about', fa:'fa-id-card', c:['#38bdf8','#2563eb'], label:'ABOUT_ME.exe', x:24, y:24},
+  {id:'skills', fa:'fa-chart-simple', c:['#a855f7','#6d28d9'], label:'SKILLS_DATABASE.db', x:24, y:120},
+  {id:'projects', fa:'fa-flask', c:['#22c55e','#0f766e'], label:'PROJECTS_LAB/', x:24, y:217},
+  {id:'career', fa:'fa-briefcase', c:['#f59e0b','#c2410c'], label:'CAREER_HISTORY.pdf', x:24, y:314},
+  {id:'inbox', fa:'fa-envelope', c:['#f472b6','#be185d'], label:'INBOX (3 unread)', x:24, y:411},
+  {id:'music', fa:'fa-music', c:['#818cf8','#4338ca'], label:'now_playing.mp3', x:24, y:508},
+  {id:'trash', fa:'fa-trash-can', c:['#94a3b8','#475569'], label:'TRASH (2 items)', x:130, y:24},
+  {id:'classified', fa:'fa-user-secret', c:['#ef4444','#7f1d1d'], label:'CLASSIFIED/', x:130, y:120},
+  {id:'photos', fa:'fa-image', c:['#2dd4bf','#0e7490'], label:'PHOTOS/', x:130, y:217},
+  {id:'passwords', fa:'fa-key', c:['#eab308','#854d0e'], label:'passwords.txt', x:130, y:314},
+  {id:'resume', fa:'fa-file-lines', c:['#f8fafc','#94a3b8'], label:'RESUME.pdf', x:130, y:411},
+  {id:'game', fa:'fa-gamepad', c:['#00d4ff','#a855f7'], label:'BEAT_THE_AI.exe', x:130, y:508},
 ];
 
 function initIcons(){
   const desktop = document.getElementById('desktop');
   const touch = window.matchMedia('(pointer:coarse)').matches;
   const small = window.innerWidth<=900;
-  const perCol = Math.max(3, Math.floor((window.innerHeight-60)/106));
+  const perCol = Math.max(3, Math.floor((window.innerHeight-TASKBAR_H-ROAD_H-10)/106));
   ICONS.forEach((ic,i)=>{
     if(small || window.innerHeight<720){
       ic.x = 14+Math.floor(i/perCol)*(small?84:106);
@@ -294,7 +247,7 @@ function initIcons(){
     el.className='icon';
     el.style.left=ic.x+'px'; el.style.top=ic.y+'px';
     el.dataset.app=ic.id;
-    el.innerHTML = `<span class="glyph">${ic.glyph}</span><span class="label">${ic.label}</span>`;
+    el.innerHTML = `<span class="glyph" style="--a:${ic.c[0]};--b:${ic.c[1]}"><i class="fa-solid ${ic.fa}"></i></span><span class="label">${ic.label}</span>`;
     desktop.appendChild(el);
     makeIconDraggable(el);
     el.addEventListener('click', (e)=>{
@@ -524,6 +477,7 @@ function openApp(id){
     case 'passwords': return openPasswords();
     case 'terminal': return openTerminal();
     case 'browser': return openBrowserFallback();
+    case 'game': return openGame();
     case 'resume': return window.open('Hammad_Mehdi_Resume.pdf','_blank','noopener');
   }
 }
@@ -560,6 +514,7 @@ function openAbout(){
       <div style="font-size:12.5px;line-height:1.6;">Computer Science graduate who fine-tunes vision models and ships them as working apps. Our final year project counts vehicles in Pakistani traffic with 13% lower error than GPT-4o. When not coding: probably debugging.</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
         <a class="btn primary" href="Hammad_Mehdi_Resume.pdf" target="_blank" rel="noopener">View resume</a>
+        <button class="btn" id="ab-tour">Take the tour</button>
         <button class="btn" id="ab-projects">Projects</button>
         <a class="btn" href="mailto:mehdihammad123@gmail.com">Email me</a>
       </div>
@@ -576,6 +531,7 @@ function openAbout(){
     </div>
     `,
     onMount:(el)=>{
+      el.querySelector('#ab-tour').addEventListener('click', startTour);
       el.querySelector('#ab-projects').addEventListener('click', openProjects);
       el.querySelector('#pt-yes').addEventListener('click', ()=>{
         trackEgg('personality');
@@ -717,31 +673,36 @@ function openSkills(){
 const GH = 'https://github.com/hammadmehdi72/';
 const PROJECTS = {
   pk_traffic:{
-    name:'pk_traffic', meta:'Final Year Project',
+    name:'pk_traffic', title:'PK-Traffic', meta:'Final Year Project',
     readme:`# PK-Traffic\n\nCan AI count the vehicles on Pakistani streets? A benchmark of GPT-4o and Claude against our fine-tuned YOLO26m and Qwen2-VL models.\n\nTeam: Hammad Mehdi, Anique Bhatti\nStack: Python, YOLO26, Qwen2-VL, Streamlit`,
+    charts:[
+      {title:'Vehicles found, higher is better', max:100, rows:[['Our Qwen2-VL',87.8,'88%',1],['Our YOLO26m',77.2,'77%',1],['Claude',61.2,'61%'],['GPT-4o',59.8,'60%']]},
+      {title:'Counting error, lower is better', max:0.6, rows:[['Our YOLO26m',0.452,'0.452',1],['Our Qwen2-VL',0.463,'0.463',1],['Claude',0.509,'0.509'],['GPT-4o',0.519,'0.519']]},
+    ],
     log:['1,280 images, 35,879 vehicles labelled by hand','13% lower counting error than GPT-4o (YOLO26m)','88% of vehicles found vs 60% for GPT-4o (Qwen2-VL)'],
     github:GH+'PK-TRAFFIC-FYP', demo:'https://www.kaggle.com/datasets/hammadmehdi12/pk-traffic-1280', demoLabel:'Dataset',
   },
   fabric_defect:{
-    name:'fabric_defect', meta:'NIAI Capstone',
+    name:'fabric_defect', title:'Fabric Defect Inspector', meta:'NIAI Capstone',
     readme:`# Fabric Defect Inspector\n\nFinds, names and counts defects on a moving fabric roll, then grades the roll.\n\nTeam: Hammad Mehdi, Eisha Maqbool\nStack: Python, PyTorch, YOLO11, PatchCore, Streamlit`,
+    charts:[{title:'Frames per second, before and after tuning', max:16, rows:[['Before',1.7,'1.7'],['After',15.6,'15.6',1]]}],
     log:['YOLO11s mAP50 0.789, PatchCore AUROC 0.927','speed: 1.7 -> 15.6 fps on a T4 GPU','92.3% of defects found on 140 unseen photos'],
     github:GH+'Fabric-Defect',
   },
   bg_remover:{
-    name:'bg_remover', meta:'Live app',
+    name:'bg_remover', title:'BG Remover', meta:'Live app',
     readme:`# BG Remover\n\nRemoves image backgrounds with an AI model that runs in your browser, then lets you edit the result on a canvas.\n\nStack: React, Tailwind CSS, Fabric.js, Supabase`,
     log:['AI runs in the browser, no server upload','canvas editor with PNG export','user accounts and saved history'],
     github:GH+'bgremover-editor', demo:'https://bgremover.hammadmehdi.site', demoLabel:'Live demo',
   },
   nutritrack:{
-    name:'nutritrack', meta:'Mobile app',
+    name:'nutritrack', title:'NutriTrack', meta:'Mobile app',
     readme:`# NutriTrack\n\nAn offline-first meal and nutrition tracker that recognises food from photos.\n\nStack: Flutter, Firebase, Gemini Vision API`,
     log:['works offline, syncs when back online','meal photo recognition','daily calorie and macro charts'],
     github:GH+'NutriTrack',
   },
   hammad_os:{
-    name:'hammad_os', meta:'You are here',
+    name:'hammad_os', title:'HAMMAD-OS', meta:'You are here',
     readme:`# HAMMAD-OS\n\nYes, the very site you're standing in.\nA hacking terminal that turns into a desktop, built with no frameworks.\n\nStack: HTML, CSS, JavaScript`,
     log:['frameworks used: 0','window manager: hand-built','easter eggs: keep looking'],
     github:GH+'hacker-os-portfolio',
@@ -750,24 +711,19 @@ const PROJECTS = {
 
 function openProjects(){
   createWindow({
-    id:'projects', title:'PROJECTS_LAB/', icon:'fa-flask', width:520, height:400,
+    id:'projects', title:'PROJECTS_LAB/', icon:'fa-flask', width:660, height:520,
     bodyHTML:`
-      <div class="fm-path"><i class="fa-solid fa-arrow-left"></i><i class="fa-solid fa-arrow-right"></i><i class="fa-solid fa-arrow-up"></i> ~/projects_lab/</div>
-      <div class="fm-grid" id="fm-grid"></div>
+      <div class="fm-path">~/projects_lab/</div>
+      <div class="cards">${Object.entries(PROJECTS).map(([key,p])=>`<button class="card" data-key="${key}">
+        <canvas data-cover="${key}"></canvas><span class="card-name">${p.title}</span><span class="card-meta">${p.meta}</span></button>`).join('')}</div>
+      <div class="fm-grid">
+        <div class="fm-item" data-key="ideas"><span class="fi-ic">📄</span><span class="fi-name">ideas.txt</span></div>
+        <div class="fm-item" data-key="todo"><span class="fi-ic">📄</span><span class="fi-name">TODO.md</span></div>
+      </div>
     `,
     onMount:(el)=>{
-      const grid = el.querySelector('#fm-grid');
-      const items = [
-        ...Object.entries(PROJECTS).map(([key,p])=>({ic:'📁', name:p.name+'/', meta:p.meta, key})),
-        {ic:'📄', name:'ideas.txt', meta:'2 KB', key:'ideas'},
-        {ic:'📄', name:'TODO.md', meta:'1 KB', key:'todo'},
-      ];
-      grid.innerHTML = items.map(it=>`<div class="fm-item" data-key="${it.key}">
-        <span class="fi-ic">${it.ic}</span><span class="fi-name">${it.name}</span><span class="fi-meta">${it.meta}</span>
-      </div>`).join('');
-      grid.querySelectorAll('.fm-item').forEach(node=>{
-        node.addEventListener('click', ()=> openProjectItem(node.dataset.key));
-      });
+      el.querySelectorAll('[data-cover]').forEach(c=> mountCover(c, c.dataset.cover));
+      el.querySelectorAll('[data-key]').forEach(node=> node.addEventListener('click', ()=> openProjectItem(node.dataset.key)));
     }
   });
 }
@@ -777,17 +733,23 @@ function openProjectItem(key){
   if(key==='todo') return openTodo();
   const p = PROJECTS[key];
   createWindow({
-    id:'proj-'+key, title:p.name+'/README.md', icon:'fa-folder-open', width:440, height:400,
-    x: 140+Math.random()*120, y: 90+Math.random()*80,
+    id:'proj-'+key, title:p.name+'/README.md', icon:'fa-folder-open', width:520, height:Math.min(620,window.innerHeight-90),
+    x: Math.max(20,Math.min(window.innerWidth-540, 300+Math.random()*160)), y: 20+Math.random()*30,
     bodyHTML:`
+      <canvas class="hero" data-cover="${key}"></canvas>
       <pre class="mono" style="white-space:pre-wrap;font-size:12.5px;line-height:1.6;margin:0 0 14px;">${p.readme}</pre>
+      ${(p.charts||[]).map(ch=>`<div class="chart"><div class="chart-title">${ch.title}</div>${barsHTML(ch.rows.map(([label,value,text,hot])=>({label,value,text,hot})), ch.max)}</div>`).join('')}
       <div class="term mono" style="height:auto;min-height:90px;border-radius:6px;margin-bottom:14px;" id="proj-term-${key}"></div>
-      <div style="display:flex;gap:10px;">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
         <a class="btn" href="${p.github}" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>
+        ${key==='pk_traffic'? '<button class="btn" data-game>Play Beat the AI</button>' : ''}
         ${p.demo? `<a class="btn primary" href="${p.demo}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${p.demoLabel}</a>` : ''}
       </div>
     `,
     onMount:(el)=>{
+      mountCover(el.querySelector('.hero'), key);
+      runBars(el);
+      el.querySelector('[data-game]')?.addEventListener('click', openGame);
       const term = el.querySelector(`#proj-term-${key}`);
       const bootLines = ['$ cat results.log', ...p.log];
       let i=0;
@@ -1222,13 +1184,13 @@ function runTermCommand(raw, printLine, out, winEl){
   const cmd = raw.toLowerCase();
   switch(cmd){
     case 'help':
-      printLine(`Available commands:<br>help, whoami, ls, skills, projects, resume, contact, github, linkedin,
+      printLine(`Available commands:<br>help, whoami, ls, skills, projects, resume, tour, game, contact, github, linkedin,
         hire me, sudo hire, ping, ssh hammad, cat bio.txt, git log, clear, matrix, coffee, neofetch`);
       break;
     case 'whoami':
       printLine('Hammad Mehdi, AI/ML engineer.'); break;
     case 'ls':
-      printLine('ABOUT_ME.exe  SKILLS_DATABASE.db  PROJECTS_LAB/  CAREER_HISTORY.pdf  INBOX  now_playing.mp3  TRASH  CLASSIFIED/  PHOTOS/  passwords.txt  RESUME.pdf');
+      printLine('ABOUT_ME.exe  SKILLS_DATABASE.db  PROJECTS_LAB/  CAREER_HISTORY.pdf  INBOX  now_playing.mp3  TRASH  CLASSIFIED/  PHOTOS/  passwords.txt  RESUME.pdf  BEAT_THE_AI.exe');
       break;
     case 'skills':
       printLine(`<pre class="mono" style="margin:0;">Python
@@ -1246,6 +1208,10 @@ Cloud
       break;
     case 'projects':
       printLine(Object.keys(PROJECTS).join(', ')); break;
+    case 'tour':
+      printLine('Starting the tour...'); setTimeout(startTour,300); break;
+    case 'game':
+      openGame(); printLine('Launching BEAT_THE_AI.exe...'); break;
     case 'resume':
       openApp('resume'); printLine('Opening resume...'); break;
     case 'contact':
@@ -1361,6 +1327,7 @@ function scheduleRandomEvents(){
 
 const EVENT_POOL = [
   ()=> showNotif('📄 Short on time? Click here for my resume.', ()=> openApp('resume')),
+  ()=> showNotif('🎮 Think you can count traffic better than GPT-4o? Click to play.', openGame),
   ()=> showBatteryEvent(),
   ()=> showVSCodeEvent(),
   ()=> showNotif('🔬 New in PROJECTS_LAB: pk_traffic', ()=>{ trackEgg('project-notif'); openApp('projects'); }),

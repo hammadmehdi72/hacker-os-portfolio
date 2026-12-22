@@ -812,6 +812,11 @@ function openCareer(){
         <div style="font-size:12.5px;margin-top:6px;">Deployed apps on AWS EC2 and Amplify, with Nginx, PM2, HTTPS and Vercel.</div>
       </div>
       <div style="border-left:2px solid var(--border);padding-left:14px;margin-bottom:16px;">
+        <div style="font-weight:700;">FCCU — President, Virtual Reality Society</div>
+        <div class="mono" style="font-size:11px;color:var(--muted);">Jun 2026 — Present</div>
+        <div style="font-size:12.5px;margin-top:6px;">Lead the executive team and oversee society events.</div>
+      </div>
+      <div style="border-left:2px solid var(--border);padding-left:14px;margin-bottom:16px;">
         <div style="font-weight:700;">FCCU — Lead, Computer Science Society</div>
         <div class="mono" style="font-size:11px;color:var(--muted);">Jul 2024 — Jul 2025</div>
         <div style="font-size:12.5px;margin-top:6px;">Led student volunteers and ran logistics for the university-wide XR Hackathon.</div>

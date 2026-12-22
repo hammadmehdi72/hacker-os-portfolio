@@ -144,7 +144,7 @@ const TOUR = [
   {open:()=>openAbout(), id:'about', title:'Meet Hammad', text:'AI/ML engineer in Lahore, focused on computer vision. Open to work.'},
   {open:()=>openProjectItem('pk_traffic'), id:'proj-pk_traffic', title:'The flagship project', text:'A traffic benchmark where our fine-tuned models count vehicles more accurately than GPT-4o.'},
   {open:()=>openProjectItem('fabric_defect'), id:'proj-fabric_defect', title:'Built for speed', text:'A fabric inspector made 9x faster. Move your pointer over the cloth to scan it.'},
-  {open:()=>openCareer(), id:'career', title:'Experience', text:'NetSol, DaFi Labs and a year leading the Computer Science Society.'},
+  {open:()=>openCareer(), id:'career', title:'Experience', text:'NetSol, DaFi Labs, and President of the Virtual Reality Society at FCCU.'},
   {open:()=>openInbox(), id:'inbox', title:'Say hello', text:'Read the resume or send an email. That is the whole tour.', last:true},
 ];
 function startTour(){
